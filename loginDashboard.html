@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הקצה החותך – כניסה</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Assistant', sans-serif; background: #0d0d0d; color: #e5e5e5; }
+        .gold { color: #d4af37; }
+        input { padding: 0.75rem; border-radius: 0.5rem; border: 1px solid #555; background: #1a1a1a; color: #fff; width: 100%; margin-bottom: 1rem; }
+        button { background: linear-gradient(90deg, #d4af37, #e8c766, #d4af37); padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 700; width: 100%; }
+        button:hover { opacity: 0.85; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+<div class="w-full max-w-sm p-6 bg-black/60 backdrop-blur-md rounded-xl text-center">
+    <h1 class="text-4xl font-bold gold mb-6">כניסה למערכת</h1>
+    <input type="password" id="password" placeholder="הכנס סיסמה">
+    <button id="loginBtn">כניסה</button>
+    <p id="errorMsg" class="text-red-500 mt-4 hidden">סיסמה שגויה!</p>
+</div>
+
+<script>
+    const loginBtn = document.getElementById('loginBtn');
+    const passwordInput = document.getElementById('password');
+    const errorMsg = document.getElementById('errorMsg');
+
+    loginBtn.addEventListener('click', () => {
+        const password = passwordInput.value;
+        if (password === '1122') {
+            sessionStorage.setItem('loggedIn', 'true');
+            window.location.href = 'dashboard.html';
+        } else {
+            errorMsg.classList.remove('hidden');
+        }
+    });
+</script>
+
+</body>
+</html>

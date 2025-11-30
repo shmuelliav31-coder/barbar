@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הקצה החותך – Dashboard ספרים</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        body { font-family: 'Assistant', sans-serif; transition: background 0.4s, color 0.4s; }
+        
+        /* הגדרות מצב כהה (ברירת מחדל) */
+        .dark-mode { background: #0d0d0d; color: #e5e5e5; }
+        .dark-mode .gold { color: #d4af37; }
+        .dark-mode .bg-dark-header { background: rgba(18, 18, 18, 0.8); backdrop-filter: blur(10px); }
+        .dark-mode .card { 
+            background: rgba(30, 30, 30, 0.7); 
+            border: 1px solid rgba(212,175,55,0.3); 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* הגדרות מצב בהיר (חדשות/מתוקנות) */
+        .light-mode { background: #f5f1e6; color: #1a1a1a; }
+        .light-mode .gold { color: #c8af50; }
+        .light-mode .bg-dark-header { background: rgba(255, 255, 255, 0.9); border-bottom: 1px solid #c8af50; }
+        .light-mode .card { 
+            background: #ffffff; 
+            border: 1px solid rgba(200,175,80,0.4); 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        /* סטיילינג קבוע (משותף לשני המצבים) */
+        .card { 
+            backdrop-filter: blur(8px); 
+            transition: all 0.3s ease; 
+            padding: 1.5rem; 
+            border-radius: 0.75rem; 
+            position: relative;
+        }
+        .card:hover { 
+            transform: translateY(-5px) scale(1.01); 
+            box-shadow: 0 8px 20px rgba(212,175,55,0.3); 
+        }
+
+        select, input[type="date"] { 
+            padding: 0.75rem; 
+            border-radius: 0.5rem; 
+            margin-bottom: 1rem; 
+            width: 100%; 
+            /* שינוי הרקע והגבול יטופל בנפרד לכל מצב */
+            border: 1px solid #555; 
+            appearance: none; 
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            cursor: pointer;
+        }
+        
+        /* סטיילינג לקלטי קלט במצב כהה */
+        .dark-mode select, .dark-mode input[type="date"] {
+            background: rgba(0,0,0,0.4); 
+            color: #fff;
+        }
+        /* סטיילינג לקלטי קלט במצב בהיר */
+        .light-mode select, .light-mode input[type="date"] {
+            background: #ffffff; 
+            color: #1a1a1a;
+            border: 1px solid #ccc;
+        }
+
+
+        select:focus, input[type="date"]:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 1px #d4af37;
+            outline: none;
+        }
+        
+        .btn-action {
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-gold-outline {
+            border: 2px solid #d4af37;
+            color: #d4af37;
+            background: transparent;
+        }
+        .btn-gold-outline:hover {
+            background: rgba(212,175,55,0.2);
+            box-shadow: 0 0 10px rgba(212,175,55,0.5);
+            transform: translateY(-2px);
+        }
+        .btn-red {
+            background: #dc2626; 
+            color: white;
+            border: 2px solid #dc2626;
+        }
+        .btn-red:hover {
+            background: #b91c1c; 
+            border-color: #b91c1c;
+            box-shadow: 0 0 10px rgba(220,38,38,0.5);
+            transform: translateY(-2px);
+        }
+        .btn-delete-appointment {
+            background: none;
+            border: none;
+            color: #ef4444; 
+            font-size: 1.5rem;
+            cursor: pointer;
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            transition: color 0.3s ease, transform 0.2s ease;
+            z-index: 10;
+        }
+        .btn-delete-appointment:hover {
+            color: #dc2626; 
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="dark-mode min-h-screen">
+
+<header class="py-6 text-center border-b border-yellow-600/20 relative bg-dark-header shadow-lg">
+    <h1 class="text-5xl font-extrabold gold mb-2 animate-pulse">
+        <i class="fas fa-cogs mr-3"></i>Dashboard ספרים
+    </h1>
+    <p class="text-gray-400 text-xl">צפייה וניהול כל התורים</p>
+
+    <button id="theme-toggle"
+        class="absolute top-6 left-6 px-4 py-2 rounded-lg btn-action btn-gold-outline text-lg">
+        <i class="fas fa-moon ml-2" id="theme-icon"></i><span id="theme-text">מצב כהה</span>
+    </button>
+
+    <button id="logoutBtn"
+        class="absolute top-6 right-6 px-4 py-2 rounded-lg btn-action btn-gold-outline text-lg">
+        <i class="fas fa-sign-out-alt ml-2"></i>יציאה
+    </button>
+</header>
+
+<main class="max-w-6xl mx-auto mt-10 px-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div>
+            <label class="gold text-xl mb-2 block">סינון לפי ספר:</label>
+            <select id="barberFilter">
+                <option value="">— כל הספרים —</option>
+                <option value="אדם">אדם</option>
+                <option value="ג'יי">ג'יי</option>
+            </select>
+        </div>
+        <div>
+            <label class="gold text-xl mb-2 block">סינון לפי תאריך:</label>
+            <input type="date" id="dateFilter">
+        </div>
+        <div class="flex items-end">
+            <button id="clearAllAppointmentsBtn" class="btn-action btn-red w-full">
+                <i class="fas fa-eraser ml-2"></i>מחק את כל התורים
+            </button>
+        </div>
+    </div>
+
+    <div id="appointmentsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+
+    <p id="noAppointmentsMsg" class="text-xl text-center text-gray-400 mt-8 hidden">לא נמצאו תורים תואמים.</p>
+</main>
+
+<script>
+    // בדיקה אם המשתמש נכנס
+    if (sessionStorage.getItem('loggedIn') !== 'true') {
+        alert('נא להיכנס קודם!');
+        window.location.href = 'login.html';
+    }
+
+    // אלמנטים
+    const body = document.body;
+    const themeBtn = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeText = document.getElementById("theme-text");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const appointmentsList = document.getElementById('appointmentsList');
+    const barberFilter = document.getElementById('barberFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    const clearAllAppointmentsBtn = document.getElementById('clearAllAppointmentsBtn');
+    const noAppointmentsMsg = document.getElementById('noAppointmentsMsg');
+
+    // קורא את כל ההזמנות הקיימות
+    let bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+
+    // פונקציית עדכון מצב כהה/בהיר (תוקנה)
+    function updateThemeUI(isDarkMode) {
+        if (isDarkMode) {
+            body.classList.remove("light-mode");
+            body.classList.add("dark-mode");
+            themeText.textContent = "מצב כהה";
+            themeIcon.classList.remove("fa-sun");
+            themeIcon.classList.add("fa-moon");
+            localStorage.setItem("theme", "dark");
+        } else {
+            body.classList.remove("dark-mode");
+            body.classList.add("light-mode");
+            themeText.textContent = "מצב בהיר";
+            themeIcon.classList.remove("fa-moon");
+            themeIcon.classList.add("fa-sun");
+            localStorage.setItem("theme", "light");
+        }
+        // רנדר מחדש כדי לוודא שכל הסטיילינג של הכרטיסים והטקסט מעודכן
+        renderAppointments(barberFilter.value, dateFilter.value); 
+    }
+
+    // יישום ערכת נושא שמורה
+    if (localStorage.getItem("theme") === "light") {
+        updateThemeUI(false);
+    } else {
+        updateThemeUI(true); // ברירת מחדל מצב כהה
+    }
+
+    // טוגל מצב כהה/בהיר
+    themeBtn.addEventListener("click", () => {
+        updateThemeUI(!body.classList.contains("dark-mode"));
+    });
+
+    // יציאה
+    logoutBtn.addEventListener('click', () => {
+        if (confirm('האם אתה בטוח שברצונך להתנתק?')) {
+            sessionStorage.removeItem('loggedIn');
+            window.location.href = 'login.html';
+        }
+    });
+
+    // מחיקת תור בודד
+    function deleteAppointment(indexToDelete) {
+        if (confirm('האם אתה בטוח שברצונך למחוק תור זה? פעולה זו אינה הפיכה!')) {
+            const currentFilteredBookings = getFilteredBookings(barberFilter.value, dateFilter.value);
+            const bookingToDelete = currentFilteredBookings[indexToDelete];
+            
+            const originalIndex = bookings.findIndex(b => 
+                b.fullName === bookingToDelete.fullName && 
+                b.date === bookingToDelete.date && 
+                b.time === bookingToDelete.time
+            );
+
+            if (originalIndex > -1) {
+                bookings.splice(originalIndex, 1);
+                localStorage.setItem('bookings', JSON.stringify(bookings));
+                renderAppointments(barberFilter.value, dateFilter.value); 
+            }
+        }
+    }
+    
+    // פונקציית סינון 
+    function getFilteredBookings(barber = "", date = "") {
+        let filtered = [...bookings];
+        
+        if (barber !== "") {
+            filtered = filtered.filter(b => b.barber === barber);
+        }
+        
+        if (date !== "") {
+            filtered = filtered.filter(b => b.date === date);
+        }
+
+        // מיון: התורים הקרובים קודם
+        filtered.sort((a, b) => {
+            const dateA = new Date(`${a.date}T${a.time}`);
+            const dateB = new Date(`${b.date}T${b.time}`);
+            return dateA - dateB;
+        });
+
+        return filtered;
+    }
+
+    // הצגת תורים 
+    function renderAppointments(barber = "", date = "") {
+        appointmentsList.innerHTML = "";
+        const filteredBookings = getFilteredBookings(barber, date);
+        const isLight = body.classList.contains('light-mode');
+
+        if (filteredBookings.length === 0) {
+            appointmentsList.innerHTML = "";
+            noAppointmentsMsg.classList.remove('hidden');
+            return;
+        }
+
+        noAppointmentsMsg.classList.add('hidden');
+        
+        // רנדור הכרטיסים
+        filteredBookings.forEach((b, index) => {
+            const card = document.createElement('div');
+            card.classList.add('card', 'rtl'); 
+            
+            // שינוי צבע הטקסטים בתוך הכרטיס בהתאם למצב
+            const textColorClass = isLight ? 'text-gray-700' : 'text-gray-400';
+            const strongTextColorClass = isLight ? 'text-gray-900' : 'text-white';
+            const iconColorClass = isLight ? 'text-gold' : 'text-gray-400';
+            const goldTextClass = isLight ? 'text-[#c8af50]' : 'text-[#d4af37]';
+
+            card.innerHTML = `
+                <button class="btn-delete-appointment" data-index="${index}" title="מחק תור">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+                <p class="text-xs ${textColorClass} mb-1">תור קרוב</p>
+                <h2 class="text-3xl font-extrabold ${goldTextClass} mb-2">${b.fullName}</h2>
+                <div class="space-y-1 mt-4 text-lg">
+                    <p class="${textColorClass}"><i class="fas fa-calendar-day ml-2 ${iconColorClass}"></i> תאריך: <span class="font-bold ${strongTextColorClass}">${b.date}</span></p>
+                    <p class="${textColorClass}"><i class="fas fa-clock ml-2 ${iconColorClass}"></i> שעה: <span class="font-bold ${strongTextColorClass}">${b.time}</span></p>
+                    <p class="${textColorClass}"><i class="fas fa-user-tie ml-2 ${iconColorClass}"></i> ספר: <span class="${strongTextColorClass}">${b.barber}</span></p>
+                    <p class="${textColorClass}"><i class="fas fa-hand-scissors ml-2 ${iconColorClass}"></i> שירות: <span class="${strongTextColorClass}">${b.service}</span></p>
+                    <p class="${textColorClass}"><i class="fas fa-phone ml-2 ${iconColorClass}"></i> טלפון: <span class="${strongTextColorClass}">${b.phone}</span></p>
+                </div>
+            `;
+            appointmentsList.appendChild(card);
+        });
+
+        // הוספת Event Listeners לכפתורי מחיקה
+        document.querySelectorAll('.btn-delete-appointment').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const indexToDelete = parseInt(e.currentTarget.dataset.index);
+                deleteAppointment(indexToDelete);
+            });
+        });
+    }
+
+    // Event Listeners לפילטרים
+    barberFilter.addEventListener('change', () => {
+        renderAppointments(barberFilter.value, dateFilter.value);
+    });
+    dateFilter.addEventListener('change', () => {
+        renderAppointments(barberFilter.value, dateFilter.value);
+    });
+
+    // כפתור מחיקת הכל
+    clearAllAppointmentsBtn.addEventListener('click', () => {
+        if (confirm('אזהרה! האם אתה בטוח שברצונך למחוק את כל התורים? פעולה זו אינה הפיכה!')) {
+            localStorage.removeItem('bookings');
+            bookings = []; // אפס את המערך המקומי
+            renderAppointments();
+            alert('כל התורים נמחקו בהצלחה!');
+        }
+    });
+
+    // טען את התורים עם טעינת העמוד
+    renderAppointments();
+</script>
+
+</body>
+</html>

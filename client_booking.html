@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הקצה החותך – קביעת תור</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        body { font-family: 'Assistant', sans-serif; background: #0b0b0b; color: #e8e8e8; transition: background 0.4s, color 0.4s; }
+        .gold { color: #d4af37; }
+        .bg-dark-card { background: rgba(18, 18, 18, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(212,175,55,0.2); }
+        .input-gold-border { border: 1px solid #555; background: rgba(0,0,0,0.4); color: #fff; }
+        .input-gold-border:focus { border-color: #d4af37; box-shadow: 0 0 0 1px #d4af37; outline: none; }
+
+        .btn-gold {
+            background: linear-gradient(90deg, #d4af37, #e8c766, #d4af37);
+            color: #000;
+            font-weight: 800;
+            border: none; /* Changed from border to none for a cleaner look */
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+            background-size: 200% 200%;
+            transition: all 0.4s ease;
+        }
+        .btn-gold:hover { background-position: right center; box-shadow: 0 0 25px rgba(212,175,55,0.7); transform: translateY(-2px); }
+        .btn-gold:active { transform: translateY(0); box-shadow: 0 0 10px rgba(212,175,55,0.3); }
+
+        .appointment-item {
+            background: rgba(30, 30, 30, 0.8);
+            border: 1px solid rgba(212,175,55,0.3);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .appointment-item:hover {
+            box-shadow: 0 0 10px rgba(212,175,55,0.4);
+            transform: translateY(-2px);
+        }
+        .appointment-item .delete-btn {
+            background: none;
+            border: none;
+            color: #ff5555;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .appointment-item .delete-btn:hover {
+            color: #ff0000;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+<div class="bg-dark-card max-w-xl w-full p-8 rounded-xl shadow-lg mb-8">
+    <h1 class="text-5xl font-extrabold gold mb-8 text-center animate-pulse">
+        <i class="fas fa-cut mr-3"></i>קביעת תור
+    </h1>
+    
+    <div class="mb-4">
+        <label for="fullName" class="block text-gold text-lg mb-2">שם מלא:</label>
+        <input type="text" id="fullName" placeholder="שם מלא" class="input-gold-border p-3 rounded-lg w-full" required>
+    </div>
+    
+    <div class="mb-4">
+        <label for="phone" class="block text-gold text-lg mb-2">טלפון:</label>
+        <input type="tel" id="phone" placeholder="טלפון" class="input-gold-border p-3 rounded-lg w-full" required>
+    </div>
+    
+    <div class="mb-4">
+        <label for="barber" class="block text-gold text-lg mb-2">בחר ספר:</label>
+        <select id="barber" class="input-gold-border p-3 rounded-lg w-full" required>
+            <option value="">-- בחר ספר --</option>
+            <option value="אדם">אדם</option>
+            <option value="ג'יי">ג'יי</option>
+        </select>
+    </div>
+
+    <div class="mb-4">
+        <label for="service" class="block text-gold text-lg mb-2">בחר שירות:</label>
+        <select id="service" class="input-gold-border p-3 rounded-lg w-full" required>
+            <option value="">-- בחר שירות --</option>
+            <option value="תספורת גברים">תספורת גברים</option>
+            <option value="זקן ועיצוב">זקן ועיצוב</option>
+            <option value="תספורת וזקן">תספורת וזקן</option>
+        </select>
+    </div>
+
+    <div class="mb-4">
+        <label for="date" class="block text-gold text-lg mb-2">תאריך:</label>
+        <input type="date" id="date" class="input-gold-border p-3 rounded-lg w-full" required>
+    </div>
+    
+    <div class="mb-6">
+        <label for="time" class="block text-gold text-lg mb-2">שעה:</label>
+        <input type="time" id="time" class="input-gold-border p-3 rounded-lg w-full" required>
+    </div>
+
+    <button id="bookBtn" class="btn-gold p-3 rounded-lg w-full text-xl">
+        <i class="fas fa-calendar-alt ml-2"></i>אישור קביעת תור
+    </button>
+    <p id="message" class="text-center mt-4 text-lg font-semibold hidden"></p>
+</div>
+
+<div class="bg-dark-card max-w-xl w-full p-8 rounded-xl shadow-lg mt-8">
+    <h2 class="text-3xl font-extrabold gold mb-6 text-center">
+        <i class="fas fa-clipboard-list mr-3"></i>התורים שלי
+    </h2>
+    <div id="myAppointmentsList">
+        <p class="text-center text-gray-500">אין תורים קבועים.</p>
+    </div>
+</div>
+
+
+<div class="mt-8 text-center">
+    <p class="text-gray-400 text-lg">
+        <a href="login.html" class="underline hover:text-gold transition duration-300">
+            <i class="fas fa-user-shield ml-2"></i>כניסה ל-Dashboard הספרים
+        </a>
+    </p>
+</div>
+
+<script>
+    const bookBtn = document.getElementById('bookBtn');
+    const message = document.getElementById('message');
+    const myAppointmentsList = document.getElementById('myAppointmentsList');
+    const dateInput = document.getElementById('date');
+
+    // הגבלת תאריך לבחירה רק מהיום והלאה
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    dateInput.setAttribute('min', todayStr);
+
+    function renderMyAppointments() {
+        let bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+        myAppointmentsList.innerHTML = ''; // נקה את הרשימה הנוכחית
+
+        if (bookings.length === 0) {
+            myAppointmentsList.innerHTML = '<p class="text-center text-gray-500">אין תורים קבועים.</p>';
+            return;
+        }
+
+        // מיון תורים מהקרוב לרחוק
+        bookings.sort((a, b) => {
+            const dateA = new Date(`${a.date}T${a.time}`);
+            const dateB = new Date(`${b.date}T${b.time}`);
+            return dateA - dateB;
+        });
+
+        bookings.forEach((b, index) => {
+            const appointmentDiv = document.createElement('div');
+            appointmentDiv.classList.add('appointment-item');
+            appointmentDiv.innerHTML = `
+                <div>
+                    <p class="text-xl font-bold gold">${b.fullName} - ${b.barber}</p>
+                    <p class="text-gray-300">${b.service} | ${b.date} בשעה ${b.time}</p>
+                    <p class="text-gray-400 text-sm">טלפון: ${b.phone}</p>
+                </div>
+                <button class="delete-btn" data-index="${index}" title="מחק תור">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            `;
+            myAppointmentsList.appendChild(appointmentDiv);
+        });
+
+        // הוספת Event Listeners לכפתורי מחיקה
+        document.querySelectorAll('.delete-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const indexToDelete = parseInt(e.currentTarget.dataset.index);
+                deleteAppointment(indexToDelete);
+            });
+        });
+    }
+
+    function deleteAppointment(index) {
+        let bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+        if (confirm(`האם אתה בטוח שברצונך למחוק את התור של ${bookings[index].fullName}?`)) {
+            bookings.splice(index, 1); // מוחק את הפריט מהמערך
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            renderMyAppointments(); // רנדר מחדש של הרשימה
+            showMessage('התור נמחק בהצלחה!', 'success');
+        }
+    }
+
+    function showMessage(msg, type) {
+        message.textContent = msg;
+        message.classList.remove('hidden', 'text-red-500', 'text-green-500');
+        if (type === 'success') {
+            message.classList.add('text-green-500');
+        } else {
+            message.classList.add('text-red-500');
+        }
+        message.classList.remove('hidden');
+        setTimeout(() => {
+            message.classList.add('hidden');
+        }, 5000); // הסתר הודעה אחרי 5 שניות
+    }
+
+    bookBtn.addEventListener('click', () => {
+        const fullName = document.getElementById('fullName').value;
+        const phone = document.getElementById('phone').value;
+        const barber = document.getElementById('barber').value;
+        const service = document.getElementById('service').value;
+        const date = document.getElementById('date').value;
+        const time = document.getElementById('time').value;
+
+        if (!fullName || !phone || !barber || !service || !date || !time) {
+            showMessage('יש למלא את כל השדות!', 'error');
+            return;
+        }
+
+        // בדיקה שהתאריך והשעה לא עברו
+        const appointmentDateTime = new Date(`${date}T${time}`);
+        if (appointmentDateTime < new Date()) {
+            showMessage('לא ניתן לקבוע תור לתאריך או שעה שעברו!', 'error');
+            return;
+        }
+
+        const newBooking = { fullName, phone, barber, service, date, time };
+
+        let bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+        bookings.push(newBooking);
+        localStorage.setItem('bookings', JSON.stringify(bookings));
+
+        showMessage(`התור נקבע בהצלחה! עם ${barber} ב-${date} בשעה ${time}.`, 'success');
+
+        // איפוס הטופס
+        document.getElementById('fullName').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('barber').value = '';
+        document.getElementById('service').value = '';
+        document.getElementById('date').value = todayStr; // מאפס לתאריך של היום
+        document.getElementById('time').value = '';
+
+        renderMyAppointments(); // עדכן את רשימת התורים שלי
+    });
+
+    // קרא ורנדר את התורים כאשר העמוד נטען
+    document.addEventListener('DOMContentLoaded', () => {
+        dateInput.value = todayStr; // הגדר תאריך ברירת מחדל להיום
+        renderMyAppointments();
+    });
+</script>
+
+</body>
+</html>

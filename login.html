@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הקצה החותך – כניסת ספרים</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        body { font-family: 'Assistant', sans-serif; background: #0b0b0b; color: #e8e8e8; transition: background 0.4s, color 0.4s; }
+        .gold { color: #d4af37; }
+        .bg-dark-card { background: rgba(18, 18, 18, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(212,175,55,0.2); }
+        .input-gold-border { border: 1px solid #555; background: rgba(0,0,0,0.4); color: #fff; }
+        .input-gold-border:focus { border-color: #d4af37; box-shadow: 0 0 0 1px #d4af37; outline: none; }
+
+        .btn-gold {
+            background: linear-gradient(90deg, #d4af37, #e8c766, #d4af37);
+            color: #000;
+            font-weight: 800;
+            border: none;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+            background-size: 200% 200%;
+            transition: all 0.4s ease;
+        }
+        .btn-gold:hover { background-position: right center; box-shadow: 0 0 25px rgba(212,175,55,0.7); transform: translateY(-2px); }
+        .btn-gold:active { transform: translateY(0); box-shadow: 0 0 10px rgba(212,175,55,0.3); }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #d4af37;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+<div class="bg-dark-card max-w-sm w-full p-8 rounded-xl shadow-lg text-center">
+    <h1 class="text-5xl font-extrabold gold mb-8 animate-pulse">
+        <i class="fas fa-user-lock mr-3"></i>כניסה לספרים
+    </h1>
+    
+    <div class="mb-6">
+        <label for="password" class="sr-only">סיסמה</label>
+        <input type="password" id="password" placeholder="הכנס סיסמה" 
+               class="input-gold-border p-3 rounded-lg w-full text-center text-xl" required>
+    </div>
+    
+    <button id="loginBtn" class="btn-gold p-3 rounded-lg w-full text-xl flex items-center justify-center">
+        <span id="buttonText">כניסה</span>
+        <span id="spinner" class="spinner hidden"></span>
+    </button>
+    <p id="errorMsg" class="text-red-500 mt-4 text-lg font-semibold hidden">סיסמה שגויה!</p>
+
+    <p class="mt-8 text-center text-gray-400 text-lg">
+        <a href="index.html" class="underline hover:text-gold transition duration-300">
+            <i class="fas fa-calendar-plus ml-2"></i>לקביעת תור
+        </a>
+    </p>
+</div>
+
+<script>
+    const loginBtn = document.getElementById('loginBtn');
+    const passwordInput = document.getElementById('password');
+    const errorMsg = document.getElementById('errorMsg');
+    const buttonText = document.getElementById('buttonText');
+    const spinner = document.getElementById('spinner');
+
+    loginBtn.addEventListener('click', () => {
+        const password = passwordInput.value;
+        const correctPassword = '1122'; // הסיסמה הקבועה
+
+        buttonText.textContent = 'מתחבר...';
+        spinner.classList.remove('hidden');
+        loginBtn.disabled = true; // נטרל את הכפתור בזמן הטעינה
+        errorMsg.classList.add('hidden'); // הסתר הודעות שגיאה קודמות
+
+        setTimeout(() => { // סימולציית טעינה
+            if (password === correctPassword) {
+                sessionStorage.setItem('loggedIn', 'true');
+                window.location.href = 'dashboard.html';
+            } else {
+                errorMsg.classList.remove('hidden');
+                buttonText.textContent = 'כניסה';
+                spinner.classList.add('hidden');
+                loginBtn.disabled = false; // הפעל מחדש את הכפתור
+            }
+        }, 1500); // השהייה של 1.5 שניות לסימולציית טעינה
+    });
+
+    // מאפשר לחיצה על Enter בכדי להיכנס
+    passwordInput.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            loginBtn.click();
+        }
+    });
+</script>
+
+</body>
+</html>

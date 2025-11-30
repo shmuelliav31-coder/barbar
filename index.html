@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הקצה החותך - ברברשופ פרימיום</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            transition: background 0.4s, color 0.4s;
+        }
+
+        .dark-mode { background: #0b0b0b; color: #e8e8e8; }
+        .light-mode { background: #f5f1e6; color: #1a1a1a; }
+
+        .gold { color: #d4af37; }
+
+        .btn-gold {
+            background: linear-gradient(90deg, #d4af37, #e8c766, #d4af37);
+            color: #000;
+            font-weight: 800;
+            border: 1px solid #f5e7b5;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+            background-size: 200% 200%;
+            transition: 0.4s;
+        }
+        .btn-gold:hover { background-position: right; box-shadow: 0 0 25px rgba(212,175,55,0.7); }
+
+        .card {
+            background: rgba(30, 30, 30, 0.65);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212,175,55,0.3);
+            transition: 0.3s;
+        }
+        .light-mode .card {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(200, 175, 80, 0.4);
+            color: #000;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 0 35px rgba(212,175,55,0.25); }
+
+        .hero-overlay { background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0.85)); }
+        .light-mode .hero-overlay { background: linear-gradient(to bottom, rgba(255,255,255,0.4), rgba(255,255,255,0.9)); }
+    </style>
+</head>
+
+<body class="dark-mode">
+
+<!-- Navbar -->
+<nav class="fixed top-0 w-full bg-black/60 backdrop-blur-lg z-50 border-b border-yellow-600/20 dark-mode-nav px-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between p-4">
+        <h1 class="text-4xl font-extrabold gold tracking-wide">הקצה החותך</h1>
+
+        <div class="hidden md:flex space-x-8 space-x-reverse text-gray-300 text-xl items-center">
+            <a href="#services" class="hover:text-white transition">שירותים</a>
+            <a href="#barbers" class="hover:text-white transition">הספרים</a>
+            <a href="#contact" class="hover:text-white transition">יצירת קשר</a>
+
+            <button id="theme-toggle" class="px-4 py-2 rounded-lg border border-yellow-600/40 text-yellow-400 hover:bg-yellow-600/20 transition">
+                🌙 מצב כהה
+            </button>
+
+            <button id="open-modal-btn-nav" class="btn-gold px-5 py-2 rounded-lg">הזמן עכשיו</button>
+        </div>
+
+        <button id="open-modal-btn-mobile" class="md:hidden btn-gold px-4 py-2 rounded-lg">קבע תור</button>
+    </div>
+</nav>
+
+<!-- HERO IMAGE -->
+<section class="relative h-[80vh] w-full overflow-hidden">
+    <img src="https://static.wixstatic.com/media/0f4886_74b8e6d0a32045f1b826731a52c001f3~mv2.jpg/v1/fill/w_980,h_552,al_c,q_85,usm_0.66_1.00_0.01,enc_auto/0f4886_74b8e6d0a32045f1b826731a52c001f3~mv2.jpg"
+         class="absolute inset-0 w-full h-full object-cover" />
+    <div class="absolute inset-0 hero-overlay flex flex-col justify-center items-center text-center px-6">
+        <h2 class="text-7xl font-extrabold gold drop-shadow-xl">ברברשופ פרימיום</h2>
+        <p class="text-gray-200 mt-6 text-2xl max-w-3xl leading-relaxed">
+            תספורות יוקרתיות, גילוח מקצועי ושירות ברמה שלא הכרת.
+        </p>
+        <button id="open-modal-btn-hero" class="btn-gold px-10 py-4 rounded-xl text-2xl mt-12 shadow-xl">הזמן עכשיו</button>
+    </div>
+</section>
+
+<!-- Services -->
+<section id="services" class="max-w-7xl mx-auto mt-32 px-4">
+    <h2 class="text-5xl font-bold gold text-center mb-12">השירותים שלנו</h2>
+    <div class="grid md:grid-cols-3 gap-10">
+        <div class="card p-8 rounded-2xl text-center">
+            <h3 class="text-3xl font-bold gold mb-3">פייד מדויק</h3>
+            <p class="text-gray-300 text-lg">45 דקות</p>
+            <button class="btn-gold px-4 py-3 mt-6 rounded-lg w-full text-xl service-btn" data-service="פייד מדויק">הזמן עכשיו</button>
+        </div>
+        <div class="card p-8 rounded-2xl text-center">
+            <h3 class="text-3xl font-bold gold mb-3">גילוח קלאסי</h3>
+            <p class="text-gray-300 text-lg">60 דקות</p>
+            <button class="btn-gold px-4 py-3 mt-6 rounded-lg w-full text-xl service-btn" data-service="גילוח קלאסי">הזמן עכשיו</button>
+        </div>
+        <div class="card p-8 rounded-2xl text-center">
+            <h3 class="text-3xl font-bold gold mb-3">חבילת טיפוח מלאה</h3>
+            <p class="text-gray-300 text-lg">75 דקות</p>
+            <button class="btn-gold px-4 py-3 mt-6 rounded-lg w-full text-xl service-btn" data-service="חבילת טיפוח מלאה">הזמן עכשיו</button>
+        </div>
+    </div>
+</section>
+
+<!-- Barbers -->
+<section id="barbers" class="max-w-7xl mx-auto mt-40 px-4">
+    <h2 class="text-5xl font-bold gold text-center mb-14">הספרים שלנו</h2>
+    <div class="grid md:grid-cols-2 gap-10">
+        <div class="card p-10 rounded-2xl text-center">
+            <h3 class="text-4xl font-bold gold mb-2">אדם</h3>
+            <button class="btn-gold w-full py-3 rounded-lg text-2xl barber-btn" data-barber="אדם">הזמן אצל אדם</button>
+        </div>
+        <div class="card p-10 rounded-2xl text-center">
+            <h3 class="text-4xl font-bold gold mb-2">ג'יי</h3>
+            <button class="btn-gold w-full py-3 rounded-lg text-2xl barber-btn" data-barber="ג'יי">הזמן אצל ג'יי</button>
+        </div>
+    </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="max-w-5xl mx-auto mt-40 px-4 text-center">
+    <h2 class="text-5xl font-bold gold mb-6">יצירת קשר</h2>
+    <p class="text-xl mb-3">📍 אלנבי 45, תל אביב</p>
+    <p class="text-xl mb-10">📞 052-000-0000</p>
+    <button id="open-modal-btn-contact" class="btn-gold px-10 py-4 rounded-lg text-2xl">הזמן עכשיו</button>
+</section>
+
+<!-- Footer -->
+<footer class="text-center text-gray-500 py-10 mt-32 border-t border-yellow-600/20">
+    © הקצה החותך – כל הזכויות שמורות
+</footer>
+
+<!-- Scripts -->
+<script>
+    lucide.createIcons();
+
+    const body = document.body;
+    const themeBtn = document.getElementById("theme-toggle");
+
+    if (localStorage.getItem("theme") === "light") {
+        body.classList.remove("dark-mode");
+        body.classList.add("light-mode");
+        themeBtn.textContent = "☀ מצב בהיר";
+    }
+
+    themeBtn.addEventListener("click", () => {
+        if (body.classList.contains("dark-mode")) {
+            body.classList.remove("dark-mode");
+            body.classList.add("light-mode");
+            themeBtn.textContent = "☀ מצב בהיר";
+            localStorage.setItem("theme", "light");
+        } else {
+            body.classList.remove("light-mode");
+            body.classList.add("dark-mode");
+            themeBtn.textContent = "🌙 מצב כהה";
+            localStorage.setItem("theme", "dark");
+        }
+    });
+
+    // פונקציה לפתיחת client_booking עם בחירה
+    function goToBooking(type, value) {
+        const url = new URL('client_booking.html', window.location.href);
+        url.searchParams.set(type, value);
+        window.location.href = url.toString();
+    }
+
+    // לחיצה על שירות
+    const serviceBtns = document.querySelectorAll('.service-btn');
+    serviceBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const service = btn.dataset.service;
+            goToBooking('service', service);
+        });
+    });
+
+    // לחיצה על ספר
+    const barberBtns = document.querySelectorAll('.barber-btn');
+    barberBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const barber = btn.dataset.barber;
+            goToBooking('barber', barber);
+        });
+    });
+
+    // כפתורי הזמנה אחרים
+    const openModalButtons = document.querySelectorAll(
+        '#open-modal-btn-hero, #open-modal-btn-nav, #open-modal-btn-mobile, #open-modal-btn-contact'
+    );
+    openModalButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            window.location.href = 'client_booking.html';
+        });
+    });
+</script>
+
+</body>
+</html>
